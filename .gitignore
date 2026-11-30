@@ -1,0 +1,36 @@
+# Compiled files
+*.o
+*.obj
+*.exe
+*.out
+*.dll
+*.so
+*.a
+*.lib
+
+# Build directories
+build/
+bin/
+obj/
+Debug/
+Release/
+
+# IDE temporary files
+*.layout
+*.depend
+*.cbTemp
+*.workspace
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+*~
