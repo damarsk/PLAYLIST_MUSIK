@@ -43,5 +43,6 @@ adr_playList createPlaylist(string creator, string playlist_name, string descrip
 adr_music createMusic(string title, string artist, int duration, int total_audience);
 void insertPlaylist(ListPlaylist &L, adr_playList p);
 void insertMusic(adr_playList &p, adr_music q);
+void printAll(ListPlaylist L);
 
 #endif // PLAYLIST_H_INCLUDED

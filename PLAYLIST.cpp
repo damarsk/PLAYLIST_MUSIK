@@ -54,3 +54,28 @@ void insertMusic(adr_playList &p, adr_music q){
     }
 }
 
+void printAll(ListPlaylist L){
+    if(isEmptyPlaylist(L)){
+        cout << "Damar khontol" << endl;
+    }else {
+        adr_playList pl = L.first;
+        adr_music q;
+        q = pl->firstMusic;
+        while (! isEmptyPlaylist(L)){
+            cout << pl->infoPlaylist.creator << endl;
+            cout << pl->infoPlaylist.description << endl;
+            cout << pl->infoPlaylist.playlistID << endl;
+            cout << pl->infoPlaylist.playlist_name << endl;
+            while ( ! isEmptyMusic(pl)){
+                cout << q->infoMusic.artist << endl;
+                cout << q->infoMusic.duration << endl;
+                cout << q->infoMusic.songID << endl;
+                cout << q->infoMusic.title << endl;
+                cout << q->infoMusic.total_audience << endl;
+                q = q->next;
+            }
+            pl = pl->next;
+        }
+    }
+}
+
