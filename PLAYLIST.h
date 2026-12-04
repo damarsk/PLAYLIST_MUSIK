@@ -36,6 +36,7 @@ struct ListPlaylist{
     adr_playList first;
 };
 
+// Fungsi Primitive-nya
 void createPlaylist(ListPlaylist &L);
 bool isEmptyPlaylist(ListPlaylist L);
 bool isEmptyMusic(adr_playList p);
@@ -44,5 +45,11 @@ adr_music createMusic(string title, string artist, int duration, int total_audie
 void insertPlaylist(ListPlaylist &L, adr_playList p);
 void insertMusic(adr_playList &p, adr_music q);
 void printAll(ListPlaylist L);
+
+// Fungsi Tambahan (Fitur Kreatifnya)
+void printByPlaylistId();
+void printByPlaylistName();
+void findSongByDuration();
+void showTotalAudienceSong();
 
 #endif // PLAYLIST_H_INCLUDED
