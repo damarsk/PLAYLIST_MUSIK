@@ -47,9 +47,9 @@ void insertMusic(adr_playList &p, adr_music q);
 void printAll(ListPlaylist L);
 
 // Fungsi Tambahan (Fitur Kreatifnya)
-void printByPlaylistId();
-void printByPlaylistName();
-void findSongByDuration();
-void showTotalAudienceSong();
+void printByPlaylistId(ListPlaylist L, int x);
+void printByPlaylistName(ListPlaylist L, string x);
+void findSongByDuration(ListPlaylist L, int x);
+void showTotalAudienceSong(ListPlaylist L);
 
 #endif // PLAYLIST_H_INCLUDED
