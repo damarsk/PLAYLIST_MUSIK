@@ -1,6 +1,8 @@
 #ifndef PLAYLIST_H_INCLUDED
 #define PLAYLIST_H_INCLUDED
 
+#include <string>
+
 using namespace std;
 
 typedef struct elm_playList *adr_playList;
@@ -44,6 +46,11 @@ adr_playList createPlaylist(string creator, string playlist_name, string descrip
 adr_music createMusic(string title, string artist, int duration, int total_audience);
 void insertPlaylist(ListPlaylist &L, adr_playList p);
 void insertMusic(adr_playList &p, adr_music q);
+bool deletePlaylist(ListPlaylist &L, int playlistID);
+bool deleteMusic(adr_playList &p, int songID);
+adr_playList findPlaylist(ListPlaylist L, int playlistID);
+adr_music findMusic(ListPlaylist L, int songID, adr_playList &parent);
+void printPlaylist(adr_playList p);
 void printAll(ListPlaylist L);
 
 // Fungsi Tambahan (Fitur Kreatifnya)

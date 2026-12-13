@@ -3,6 +3,32 @@
 
 using namespace std;
 
+static void printSong(adr_music q){
+    cout << "  -----------------------" << endl;
+    cout << "  ID Lagu    : " << q->infoMusic.songID << endl;
+    cout << "  Judul      : " << q->infoMusic.title << endl;
+    cout << "  Artis      : " << q->infoMusic.artist << endl;
+    cout << "  Durasi     : " << q->infoMusic.duration << " Detik" << endl;
+    cout << "  Pendengar  : " << q->infoMusic.total_audience << endl;
+}
+
+void printPlaylist(adr_playList p){
+    cout << "=============================" << endl;
+    cout << "ID Playlist  : " << p->infoPlaylist.playlistID << endl;
+    cout << "Nama         : " << p->infoPlaylist.playlist_name << endl;
+    cout << "Creator      : " << p->infoPlaylist.creator << endl;
+    cout << "Deskripsi    : " << p->infoPlaylist.description << endl;
+
+    adr_music q = p->firstMusic;
+    if (q == nullptr){
+        cout << "  (Belum ada lagu)" << endl;
+    }
+    while (q != nullptr){
+        printSong(q);
+        q = q->next;
+    }
+}
+
 void createPlaylist(ListPlaylist &L){
     L.first = nullptr;
 }
@@ -63,191 +89,195 @@ void insertMusic(adr_playList &p, adr_music q){
     }
 }
 
+bool deletePlaylist(ListPlaylist &L, int playlistID){
+    adr_playList prev = nullptr;
+    adr_playList p = L.first;
+
+    while (p != nullptr && p->infoPlaylist.playlistID != playlistID){
+        prev = p;
+        p = p->next;
+    }
+    if (p == nullptr){
+        return false;
+    }
+
+    if (prev == nullptr){
+        L.first = p->next;
+    } else {
+        prev->next = p->next;
+    }
+
+    adr_music q = p->firstMusic;
+    while (q != nullptr){
+        adr_music del = q;
+        q = q->next;
+        delete del;
+    }
+    delete p;
+    return true;
+}
+
+bool deleteMusic(adr_playList &p, int songID){
+    adr_music prev = nullptr;
+    adr_music q = p->firstMusic;
+
+    while (q != nullptr && q->infoMusic.songID != songID){
+        prev = q;
+        q = q->next;
+    }
+    if (q == nullptr){
+        return false;
+    }
+
+    if (prev == nullptr){
+        p->firstMusic = q->next;
+    } else {
+        prev->next = q->next;
+    }
+    delete q;
+    return true;
+}
+
+adr_playList findPlaylist(ListPlaylist L, int playlistID){
+    adr_playList p = L.first;
+    while (p != nullptr){
+        if (p->infoPlaylist.playlistID == playlistID){
+            return p;
+        }
+        p = p->next;
+    }
+    return nullptr;
+}
+
+adr_music findMusic(ListPlaylist L, int songID, adr_playList &parent){
+    adr_playList p = L.first;
+    while (p != nullptr){
+        adr_music q = p->firstMusic;
+        while (q != nullptr){
+            if (q->infoMusic.songID == songID){
+                parent = p;
+                return q;
+            }
+            q = q->next;
+        }
+        p = p->next;
+    }
+    parent = nullptr;
+    return nullptr;
+}
+
 void printAll(ListPlaylist L){
     if (isEmptyPlaylist(L)){
         cout << "Tidak ada playlist." << endl;
     } else {
         adr_playList pl = L.first;
         while (pl != nullptr){
-            cout << "=============================" << endl;
-            cout << "ID Playlist  : " << pl->infoPlaylist.playlistID << endl;
-            cout << "Nama         : " << pl->infoPlaylist.playlist_name << endl;
-            cout << "Creator      : " << pl->infoPlaylist.creator << endl;
-            cout << "Deskripsi    : " << pl->infoPlaylist.description << endl;
-
-            adr_music q = pl->firstMusic;
-            if (q == nullptr){
-                cout << "  (Belum ada lagu)" << endl;
-            }
-            while (q != nullptr){
-                cout << "  -----------------------" << endl;
-                cout << "  ID Lagu    : " << q->infoMusic.songID << endl;
-                cout << "  Judul      : " << q->infoMusic.title << endl;
-                cout << "  Artis      : " << q->infoMusic.artist << endl;
-                cout << "  Durasi     : " << q->infoMusic.duration << " Detik" << endl;
-                cout << "  Pendengar  : " << q->infoMusic.total_audience << endl;
-                q = q->next;
-            }
+            printPlaylist(pl);
             pl = pl->next;
         }
     }
 }
 
 void printByPlaylistId(ListPlaylist L, int x){
-    if(isEmptyPlaylist(L)){
+    if (isEmptyPlaylist(L)){
         cout << "Tidak ada Playlist" << endl;
-    }else {
-        adr_playList p = L.first;
-        if(p->infoPlaylist.playlistID == x){
-            while(p != nullptr){
-                cout << "=============================" << endl;
-                cout << "ID Playlist  : " << p->infoPlaylist.playlistID << endl;
-                cout << "Nama         : " << p->infoPlaylist.playlist_name << endl;
-                cout << "Creator      : " << p->infoPlaylist.creator << endl;
-                cout << "Deskripsi    : " << p->infoPlaylist.description << endl;
-
-                adr_music q = p->firstMusic;
-                if(q == nullptr){
-                    cout << "  (Belum ada lagu)" << endl;
-                }
-
-                while (q != nullptr){
-                    cout << "  -----------------------" << endl;
-                    cout << "  ID Lagu    : " << q->infoMusic.songID << endl;
-                    cout << "  Judul      : " << q->infoMusic.title << endl;
-                    cout << "  Artis      : " << q->infoMusic.artist << endl;
-                    cout << "  Durasi     : " << q->infoMusic.duration << " Detik" << endl;
-                    cout << "  Pendengar  : " << q->infoMusic.total_audience << endl;
-
-                    q = q->next;
-                }
-                p = p->next;
-            }
-        }
+        return;
+    }
+    adr_playList p = findPlaylist(L, x);
+    if (p == nullptr){
+        cout << "Playlist dengan ID " << x << " tidak ditemukan." << endl;
+    } else {
+        printPlaylist(p);
     }
 }
 
 void printByPlaylistName(ListPlaylist L, string x){
-    if(isEmptyPlaylist(L)){
+    if (isEmptyPlaylist(L)){
         cout << "Tidak ada Playlist" << endl;
-    }else {
-        adr_playList p = L.first;
-        if(p->infoPlaylist.playlist_name == x){
-            while(p != nullptr){
-                cout << "=============================" << endl;
-                cout << "ID Playlist  : " << p->infoPlaylist.playlistID << endl;
-                cout << "Nama         : " << p->infoPlaylist.playlist_name << endl;
-                cout << "Creator      : " << p->infoPlaylist.creator << endl;
-                cout << "Deskripsi    : " << p->infoPlaylist.description << endl;
-
-                adr_music q = p->firstMusic;
-                if(q == nullptr){
-                    cout << "  (Belum ada lagu)" << endl;
-                }
-
-                while (q != nullptr){
-                    cout << "  -----------------------" << endl;
-                    cout << "  ID Lagu    : " << q->infoMusic.songID << endl;
-                    cout << "  Judul      : " << q->infoMusic.title << endl;
-                    cout << "  Artis      : " << q->infoMusic.artist << endl;
-                    cout << "  Durasi     : " << q->infoMusic.duration << " Detik" << endl;
-                    cout << "  Pendengar  : " << q->infoMusic.total_audience << endl;
-
-                    q = q->next;
-                }
-                p = p->next;
-            }
+        return;
+    }
+    bool found = false;
+    adr_playList p = L.first;
+    while (p != nullptr){
+        if (p->infoPlaylist.playlist_name == x){
+            printPlaylist(p);
+            found = true;
         }
+        p = p->next;
+    }
+    if (!found){
+        cout << "Playlist dengan nama \"" << x << "\" tidak ditemukan." << endl;
     }
 }
 
 void findSongByDuration(ListPlaylist L, int x){
-    if(isEmptyPlaylist(L)){
+    if (isEmptyPlaylist(L)){
         cout << "Playlist Kosong" << endl;
-    }else{
-        adr_playList p = L.first;
-        while(p != nullptr){
-            adr_music q = p->firstMusic;
-            while(q != nullptr){
-                if(q->infoMusic.duration == x){
-                    cout << "  -----------------------" << endl;
-                    cout << "  ID Lagu    : " << q->infoMusic.songID << endl;
-                    cout << "  Judul      : " << q->infoMusic.title << endl;
-                    cout << "  Artis      : " << q->infoMusic.artist << endl;
-                    cout << "  Durasi     : " << q->infoMusic.duration << " Detik" << endl;
-                    cout << "  Pendengar  : " << q->infoMusic.total_audience << endl;
-                }
+        return;
+    }
+    bool found = false;
+    adr_playList p = L.first;
+    while (p != nullptr){
+        adr_music q = p->firstMusic;
+        while (q != nullptr){
+            if (q->infoMusic.duration == x){
+                cout << "  Playlist   : " << p->infoPlaylist.playlist_name << endl;
+                printSong(q);
+                found = true;
             }
             q = q->next;
         }
         p = p->next;
+    }
+    if (!found){
+        cout << "Tidak ada lagu dengan durasi " << x << " detik." << endl;
     }
 }
 
 void showTotalAudienceSong(ListPlaylist L) {
-    adr_playList p1 = L.first;
+    int n = 0;
+    for (adr_playList p = L.first; p != nullptr; p = p->next)
+        for (adr_music q = p->firstMusic; q != nullptr; q = q->next)
+            n++;
 
-    while (p1 != nullptr) {
-        adr_music q1 = p1->firstMusic;
+    if (n == 0){
+        cout << "Belum ada lagu." << endl;
+        return;
+    }
 
-        while (q1 != nullptr) {
-            adr_playList p2 = p1;
-            adr_music max = q1;
+    adr_music *songs = new adr_music[n];
+    adr_playList *owners = new adr_playList[n];
 
-            // Mencari musik dengan audience terbesar
-            while (p2 != nullptr) {
-                adr_music q2;
+    int idx = 0;
+    for (adr_playList p = L.first; p != nullptr; p = p->next){
+        for (adr_music q = p->firstMusic; q != nullptr; q = q->next){
+            songs[idx] = q;
+            owners[idx] = p;
+            idx++;
+        }
+    }
 
-                if (p2 == p1) {
-                    q2 = q1->next;
-                } else {
-                    q2 = p2->firstMusic;
-                }
-
-                while (q2 != nullptr) {
-                    if (q2->infoMusic.total_audience >
-                        max->infoMusic.total_audience) {
-                        max = q2;
-                    }
-
-                    q2 = q2->next;
-                }
-
-                p2 = p2->next;
+    for (int i = 0; i < n - 1; i++){
+        int maxIdx = i;
+        for (int j = i + 1; j < n; j++){
+            if (songs[j]->infoMusic.total_audience > songs[maxIdx]->infoMusic.total_audience){
+                maxIdx = j;
             }
-
-            // Tukar informasi musik
-            music temp = q1->infoMusic;
-            q1->infoMusic = max->infoMusic;
-            max->infoMusic = temp;
-
-            q1 = q1->next;
         }
-
-        p1 = p1->next;
+        adr_music tm = songs[i];       songs[i] = songs[maxIdx];       songs[maxIdx] = tm;
+        adr_playList tp = owners[i];   owners[i] = owners[maxIdx];     owners[maxIdx] = tp;
     }
 
-    // Menampilkan hasil
-    cout << "\n=== RANKING TOTAL AUDIENCE SONG ===\n";
-
-    adr_playList p = L.first;
-
-    while (p != nullptr) {
-        adr_music q = p->firstMusic;
-
-        while (q != nullptr) {
-            cout << "Title         : "
-                 << q->infoMusic.title << endl;
-            cout << "Artist        : "
-                 << q->infoMusic.artist << endl;
-            cout << "Total Audience: "
-                 << q->infoMusic.total_audience << endl;
-            cout << "-------------------------\n";
-
-            q = q->next;
-        }
-
-        p = p->next;
+    cout << "\n=== RANKING TOTAL AUDIENCE SONG (DESCENDING) ===\n";
+    for (int i = 0; i < n; i++){
+        cout << "#" << (i + 1) << endl;
+        cout << "Judul          : " << songs[i]->infoMusic.title << endl;
+        cout << "Artis          : " << songs[i]->infoMusic.artist << endl;
+        cout << "Playlist       : " << owners[i]->infoPlaylist.playlist_name << endl;
+        cout << "Total Audience : " << songs[i]->infoMusic.total_audience << endl;
+        cout << "-------------------------" << endl;
     }
+
+    delete[] songs;
+    delete[] owners;
 }
-
